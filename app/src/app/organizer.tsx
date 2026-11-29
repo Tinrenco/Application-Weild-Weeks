@@ -9,6 +9,7 @@ import { Chip } from "@/components/Chip";
 import { createEvent, type EventType } from "@/api/endpoints";
 import { router } from "expo-router";
 import { useEvents } from "@/events/EventsProvider";
+import { TimePicker } from "@/components/TimePicker";
 
 const EVENT_TYPES = Object.keys(eventTypeColors) as EventType[];
 /** "2027-09-01" + "20:00" → a Date in the phone's time zone, or null if the text is not valid. */
@@ -24,12 +25,13 @@ export default function OrganizerScreen() {
   const [title, setTitle] = useState("");
   const [type, setType] = useState<EventType>("PARTY");
   const [date, setDate] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
+  const [startTime, setStartTime] = useState("11:00");
+  const [endTime, setEndTime] = useState("13:00");
   const [description, setDescription] = useState("");
   const { reload } = useEvents();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
 
   async function publish() {
     if (title.trim() === "") {
@@ -103,28 +105,10 @@ export default function OrganizerScreen() {
           placeholder="2027-09-01"
           placeholderTextColor={colors.muted}
         />
-        <View style={styles.row}>
-          <View style={styles.rowItem}>
-            <Text style={styles.label}>{t.organizer.startLabel}</Text>
-            <TextInput
-              style={styles.input}
-              value={startTime}
-              onChangeText={setStartTime}
-              placeholder="20:00"
-              placeholderTextColor={colors.muted}
-            />
-          </View>
-          <View style={styles.rowItem}>
-            <Text style={styles.label}>{t.organizer.endLabel}</Text>
-            <TextInput
-              style={styles.input}
-              value={endTime}
-              onChangeText={setEndTime}
-              placeholder="20:00"
-              placeholderTextColor={colors.muted}
-            />
-          </View>
-        </View>
+        <Text style={styles.label}>{t.organizer.startLabel}</Text>
+        <TimePicker value={startTime} onChange={setStartTime} />
+        <Text style={styles.label}>{t.organizer.endLabel}</Text>
+        <TimePicker value={endTime} onChange={setEndTime} />
         <Text style={styles.label}>{t.organizer.descriptionLabel}</Text>
         <TextInput
           style={[styles.input, styles.multiline]}
@@ -167,10 +151,8 @@ const styles = StyleSheet.create({
     gap: 6,
     marginBottom: spacing.md,
   },
-  row: { flexDirection: "row", gap: spacing.sm },
-  rowItem: { flex: 1 },
   multiline: { minHeight: 90, textAlignVertical: "top" },
-error: { fontFamily: fonts.semiBold, color: colors.danger, marginBottom: spacing.sm },
+  error: { fontFamily: fonts.semiBold, color: colors.danger, marginBottom: spacing.sm },
   button: { backgroundColor: colors.navy, borderRadius: 12, padding: 12 },
   buttonDisabled: { opacity: 0.5 },
   buttonText: { fontFamily: fonts.bold, color: "#fff", textAlign: "center" },

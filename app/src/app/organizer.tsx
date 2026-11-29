@@ -105,15 +105,22 @@ export default function OrganizerScreen() {
           placeholder="2027-09-01"
           placeholderTextColor={colors.muted}
         />
-        <Text style={styles.label}>{t.organizer.startLabel}</Text>
-        <TimePicker value={startTime} onChange={setStartTime} />
-        <Text style={styles.label}>{t.organizer.endLabel}</Text>
-        <TimePicker value={endTime} onChange={setEndTime} />
-        <Text style={styles.label}>{t.organizer.descriptionLabel}</Text>
+        <View style={styles.row}>
+          <View style={styles.rowItem}>
+            <Text style={styles.label}>{t.organizer.startLabel}</Text>
+            <TimePicker value={startTime} onChange={setStartTime} />
+          </View>
+          <View style={styles.rowItem}>
+            <Text style={styles.label}>{t.organizer.endLabel}</Text>
+            <TimePicker value={endTime} onChange={setEndTime} />
+          </View>
+        </View>
         <TextInput
           style={[styles.input, styles.multiline]}
           value={description}
           onChangeText={setDescription}
+          placeholder={t.organizer.descriptionPlaceholder}
+          placeholderTextColor={colors.muted}
           multiline
         />
         {error !== null && <Text style={styles.error}>{error}</Text>}
@@ -151,6 +158,8 @@ const styles = StyleSheet.create({
     gap: 6,
     marginBottom: spacing.md,
   },
+  row: { flexDirection: "row", gap: spacing.md },
+  rowItem: { flex: 1 },
   multiline: { minHeight: 90, textAlignVertical: "top" },
   error: { fontFamily: fonts.semiBold, color: colors.danger, marginBottom: spacing.sm },
   button: { backgroundColor: colors.navy, borderRadius: 12, padding: 12 },

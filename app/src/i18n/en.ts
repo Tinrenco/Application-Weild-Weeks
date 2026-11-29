@@ -97,6 +97,8 @@ export const en: Translations = {
     endLabel: "End",
     descriptionLabel: "Description",
     descriptionPlaceholder: "Description",
+    placeLabel: "Place",
+    noPlace: "No place",
     publish: "Publish",
     missingTitle: "Give the event a title.",
     invalidDate: "Invalid date or time. Example: 2027-09-01 and 20:00.",

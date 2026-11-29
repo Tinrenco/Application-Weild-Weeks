@@ -1,15 +1,15 @@
 // Organizer space: lets the WEI board add events to the programme.
 // Only reachable by organizers (see the guard in _layout.tsx).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { colors, fonts, radius, spacing, eventTypeColors } from "@/theme";
 import { Card, Screen, SectionTitle } from "@/components/Screen";
 import { useT } from "@/i18n";
 import { Chip } from "@/components/Chip";
-import { createEvent, type EventType } from "@/api/endpoints";
-import { router } from "expo-router";
+import { createEvent, getPlaces, type EventType, type Place } from "@/api/endpoints";import { router } from "expo-router";
 import { useEvents } from "@/events/EventsProvider";
 import { TimePicker } from "@/components/TimePicker";
+import { Picker } from "@expo/ui/community/picker";
 
 const EVENT_TYPES = Object.keys(eventTypeColors) as EventType[];
 /** "2027-09-01" + "20:00" → a Date in the phone's time zone, or null if the text is not valid. */
@@ -28,6 +28,12 @@ export default function OrganizerScreen() {
   const [startTime, setStartTime] = useState("11:00");
   const [endTime, setEndTime] = useState("13:00");
   const [description, setDescription] = useState("");
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [placeId, setPlaceId] = useState("");
+  // Load the list of places once, when the screen opens.
+  useEffect(() => {
+    getPlaces().then(setPlaces, () => setPlaces([]));
+  }, []);
   const { reload } = useEvents();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +63,7 @@ export default function OrganizerScreen() {
         type,
         startsAt: startsAt.toISOString(),
         endsAt: endsAt.toISOString(),
-        placeId: null,
+        placeId: placeId === "" ? null : Number(placeId),
         associationIds: [],
         shotgunUrl: null,
         shotgunOpensAt: null,
@@ -115,6 +121,14 @@ export default function OrganizerScreen() {
             <TimePicker value={endTime} onChange={setEndTime} />
           </View>
         </View>
+        <Text style={styles.label}>{t.organizer.placeLabel}</Text>
+        <Picker style={styles.picker} selectedValue={placeId} onValueChange={setPlaceId}>
+          <Picker.Item label={t.organizer.noPlace} value="" />
+          {places.map((place) => (
+            <Picker.Item key={place.id} label={place.name} value={String(place.id)} />
+          ))}
+        </Picker>
+        <Text style={styles.label}>{t.organizer.descriptionLabel}</Text>
         <TextInput
           style={[styles.input, styles.multiline]}
           value={description}
@@ -165,4 +179,5 @@ const styles = StyleSheet.create({
   button: { backgroundColor: colors.navy, borderRadius: 12, padding: 12 },
   buttonDisabled: { opacity: 0.5 },
   buttonText: { fontFamily: fonts.bold, color: "#fff", textAlign: "center" },
+  picker: { marginBottom: spacing.md },
 });

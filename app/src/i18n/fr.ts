@@ -100,6 +100,8 @@ export const fr = {
     endLabel: "Fin",
     descriptionLabel: "Description",
     descriptionPlaceholder: "Description",
+    placeLabel: "Lieu",
+    noPlace: "Aucun lieu",
     publish: "Publier",
     missingTitle: "Donne un titre à l'événement.",
     invalidDate: "Date ou heure invalide. Exemple : 2027-09-01 et 20:00.",

@@ -6,8 +6,8 @@ import { colors, fonts, radius, spacing, eventTypeColors } from "@/theme";
 import { Card, Screen, SectionTitle } from "@/components/Screen";
 import { useT } from "@/i18n";
 import { Chip } from "@/components/Chip";
-import { createEvent, getPlaces, type EventType, type Place } from "@/api/endpoints";import { router } from "expo-router";
-import { useEvents } from "@/events/EventsProvider";
+import { createEvent, getAssociations, getPlaces, type Association, type EventType, type Place } from "@/api/endpoints";import { useEvents } from "@/events/EventsProvider";
+import { router } from "expo-router";
 import { TimePicker } from "@/components/TimePicker";
 import { Picker } from "@expo/ui/community/picker";
 
@@ -30,10 +30,18 @@ export default function OrganizerScreen() {
   const [description, setDescription] = useState("");
   const [places, setPlaces] = useState<Place[]>([]);
   const [placeId, setPlaceId] = useState("");
-  // Load the list of places once, when the screen opens.
+  const [associations, setAssociations] = useState<Association[]>([]);
+  const [associationIds, setAssociationIds] = useState<number[]>([]);
+
   useEffect(() => {
     getPlaces().then(setPlaces, () => setPlaces([]));
+      getAssociations().then(setAssociations, () => setAssociations([]));
+
   }, []);
+  function toggleAssociation(id: number) {
+    setAssociationIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
+  }
+
   const { reload } = useEvents();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +72,7 @@ export default function OrganizerScreen() {
         startsAt: startsAt.toISOString(),
         endsAt: endsAt.toISOString(),
         placeId: placeId === "" ? null : Number(placeId),
-        associationIds: [],
+        associationIds,
         shotgunUrl: null,
         shotgunOpensAt: null,
       });
@@ -128,6 +136,17 @@ export default function OrganizerScreen() {
             <Picker.Item key={place.id} label={place.name} value={String(place.id)} />
           ))}
         </Picker>
+        <Text style={styles.label}>{t.organizer.associationsLabel}</Text>
+        <View style={styles.chips}>
+          {associations.map((association) => (
+            <Chip
+              key={association.id}
+              label={association.name}
+              selected={associationIds.includes(association.id)}
+              onPress={() => toggleAssociation(association.id)}
+            />
+          ))}
+        </View>
         <Text style={styles.label}>{t.organizer.descriptionLabel}</Text>
         <TextInput
           style={[styles.input, styles.multiline]}

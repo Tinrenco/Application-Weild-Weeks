@@ -81,6 +81,14 @@ export type Place = {
   longitude: number;
 };
 
+/** An association that can organize events (see GET /api/associations). */
+export type Association = {
+  id: number;
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+};
+
 export const createEvent = (event: EventInput) =>
   apiFetch<Event>("/events", { method: "POST", body: event });
 
@@ -88,6 +96,8 @@ export const deleteEvent = (eventId: number) =>
   apiFetch<null>(`/events/${eventId}`, { method: "DELETE" });
 
 export const getPlaces = () => apiFetch<Place[]>("/places");
+
+export const getAssociations = () => apiFetch<Association[]>("/associations");
 
 export const addFavorite = (eventId: number) =>
   apiFetch<null>(`/favorites/${eventId}`, { method: "PUT" });

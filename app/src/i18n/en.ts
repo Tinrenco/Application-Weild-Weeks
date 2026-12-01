@@ -102,6 +102,7 @@ export const en: Translations = {
     publish: "Publish",
     missingTitle: "Give the event a title.",
     invalidDate: "Invalid date or time. Example: 2027-09-01 and 20:00.",
+    associationsLabel: "Organized by",
     publishFailed: "Sending failed. Check your connection and try again.",
     deleteEvent: "Delete event",
     confirmDelete: "Confirm deletion",

@@ -11,6 +11,7 @@ import { healthRouter } from "./routes/health.js";
 import { meRouter } from "./routes/me.js";
 import { viarezoAuthRouter } from "./routes/viarezo-auth.js";
 import { placesRouter } from "./routes/places.js";
+import { associationsRouter } from "./routes/associations.js";
 
 export function createApp() {
   const app = express();
@@ -25,6 +26,7 @@ export function createApp() {
   app.use("/api/events", eventsRouter);
   app.use("/api/favorites", favoritesRouter);
   app.use("/api/places", placesRouter);
+  app.use("/api/associations", associationsRouter);
   app.use("/api/auth/viarezo", viarezoAuthRouter);
   if (config.DEV_LOGIN_ENABLED) {
     app.use("/api/auth", devAuthRouter);

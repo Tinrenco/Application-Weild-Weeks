@@ -10,6 +10,7 @@ import { createEvent, getAssociations, getPlaces, type Association, type EventTy
 import { router } from "expo-router";
 import { TimePicker } from "@/components/TimePicker";
 import { Picker } from "@expo/ui/community/picker";
+import { dayKey } from "@/events/dates";
 
 const EVENT_TYPES = Object.keys(eventTypeColors) as EventType[];
 /** "2027-09-01" + "20:00" → a Date in the phone's time zone, or null if the text is not valid. */
@@ -24,7 +25,7 @@ export default function OrganizerScreen() {
   const t = useT();
   const [title, setTitle] = useState("");
   const [type, setType] = useState<EventType>("PARTY");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(dayKey(new Date()));
   const [startTime, setStartTime] = useState("11:00");
   const [endTime, setEndTime] = useState("13:00");
   const [description, setDescription] = useState("");

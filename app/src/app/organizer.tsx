@@ -104,6 +104,7 @@ export default function OrganizerScreen() {
       };
       if (editing) await updateEvent(editing.id, input);
       else await createEvent(input);
+      await reload();
 
       if (router.canGoBack()) router.back();
       else router.replace("/profile");

@@ -1,7 +1,7 @@
 // Organizer space: lets the WEI board add events to the programme.
 // Only reachable by organizers (see the guard in _layout.tsx).
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { colors, fonts, radius, spacing, eventTypeColors } from "@/theme";
 import { Card, Screen, SectionTitle } from "@/components/Screen";
 import { useT } from "@/i18n";
@@ -33,6 +33,10 @@ export default function OrganizerScreen() {
   const [placeId, setPlaceId] = useState("");
   const [associations, setAssociations] = useState<Association[]>([]);
   const [associationIds, setAssociationIds] = useState<number[]>([]);
+  const [hasShotgun, setHasShotgun] = useState(false);
+  const [shotgunUrl, setShotgunUrl] = useState("");
+  const [shotgunDate, setShotgunDate] = useState(dayKey(new Date()));
+  const [shotgunTime, setShotgunTime] = useState("12:00");
 
   useEffect(() => {
     getPlaces().then(setPlaces, () => setPlaces([]));
@@ -62,7 +66,18 @@ export default function OrganizerScreen() {
     // A party from 22:00 to 02:00 ends the next day.
     if (endsAt <= startsAt)
       endsAt = new Date(endsAt.getTime() + 24 * 60 * 60 * 1000);
-
+    let shotgunOpensAt: Date | null = null;
+    if (hasShotgun) {
+      if (!shotgunUrl.trim().startsWith("https://")) {
+        setError(t.organizer.invalidShotgunUrl);
+        return;
+      }
+      shotgunOpensAt = toDate(shotgunDate, shotgunTime);
+      if (!shotgunOpensAt) {
+        setError(t.organizer.invalidDate);
+        return;
+      }
+    }
     setSending(true);
     setError(null);
     try {
@@ -74,8 +89,8 @@ export default function OrganizerScreen() {
         endsAt: endsAt.toISOString(),
         placeId: placeId === "" ? null : Number(placeId),
         associationIds,
-        shotgunUrl: null,
-        shotgunOpensAt: null,
+        shotgunUrl: hasShotgun ? shotgunUrl.trim() : null,
+        shotgunOpensAt: shotgunOpensAt ? shotgunOpensAt.toISOString() : null,
       });
       await reload();
 
@@ -148,6 +163,39 @@ export default function OrganizerScreen() {
             />
           ))}
         </View>
+        <View style={styles.switchRow}>
+          <Text style={styles.label}>{t.organizer.shotgunLabel}</Text>
+          <Switch value={hasShotgun} onValueChange={setHasShotgun} />
+        </View>
+        {hasShotgun && (
+          <>
+            <Text style={styles.label}>{t.organizer.shotgunUrlLabel}</Text>
+            <TextInput
+              style={styles.input}
+              value={shotgunUrl}
+              onChangeText={setShotgunUrl}
+              placeholder="https://"
+              placeholderTextColor={colors.muted}
+              autoCapitalize="none"
+              keyboardType="url"
+            />
+            <Text style={styles.label}>{t.organizer.shotgunOpensLabel}</Text>
+            <View style={styles.row}>
+              <View style={styles.rowItem}>
+                <TextInput
+                  style={styles.input}
+                  value={shotgunDate}
+                  onChangeText={setShotgunDate}
+                  placeholder="2027-09-01"
+                  placeholderTextColor={colors.muted}
+                />
+              </View>
+              <View style={styles.rowItem}>
+                <TimePicker value={shotgunTime} onChange={setShotgunTime} />
+              </View>
+            </View>
+          </>
+        )}
         <Text style={styles.label}>{t.organizer.descriptionLabel}</Text>
         <TextInput
           style={[styles.input, styles.multiline]}
@@ -200,4 +248,5 @@ const styles = StyleSheet.create({
   buttonDisabled: { opacity: 0.5 },
   buttonText: { fontFamily: fonts.bold, color: "#fff", textAlign: "center" },
   picker: { marginBottom: spacing.md },
+    switchRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.md },
 });

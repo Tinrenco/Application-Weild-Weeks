@@ -34,6 +34,12 @@ export const en: Translations = {
     apiOk: "API and database reachable",
     apiDbDown: "API reachable, database unreachable",
     apiDown: "API unreachable",
+    now: "Happening now",
+    next: "Up next",
+    nothingNow: "Nothing right now.",
+    nothingNext: "No more events planned.",
+    favoritesNext: "Your upcoming favourites",
+    favoritesHint: "Remember to star your favourite events in the Calendar.",
   },
   profile: {
     family: "My family",

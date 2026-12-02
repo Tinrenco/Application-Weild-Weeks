@@ -34,6 +34,12 @@ export const fr = {
     apiOk: "API et base de données joignables",
     apiDbDown: "API joignable, base de données injoignable",
     apiDown: "API injoignable",
+    now: "En ce moment",
+    next: "À suivre",
+    nothingNow: "Rien en ce moment.",
+    nothingNext: "Plus aucun événement de prévu.",
+    favoritesNext: "Tes favoris à venir",
+    favoritesHint: "Pense à sélectionner des événements favoris dans le Calendrier.",
   },
   profile: {
     family: "Ma famille",

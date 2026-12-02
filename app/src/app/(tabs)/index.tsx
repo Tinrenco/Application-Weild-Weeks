@@ -1,5 +1,3 @@
-// Home tab. For now: a greeting and a check that the app can reach the API.
-// The "now / next" events and announcements come in weeks S7-S8.
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ApiError } from "@/api/client";
@@ -8,6 +6,9 @@ import { useSession } from "@/auth/SessionProvider";
 import { Card, Screen, SectionTitle } from "@/components/Screen";
 import { useT } from "@/i18n";
 import { colors, fonts } from "@/theme";
+import { EventRow } from "@/components/EventRow";
+import { useEvents } from "@/events/EventsProvider";
+import { dayKey, formatDayLong } from "@/events/dates";
 
 type Status = "loading" | "ok" | "dbDown" | "down";
 
@@ -18,6 +19,15 @@ function toStatus(health: Health): Status {
 export default function HomeScreen() {
   const t = useT();
   const { user } = useSession();
+  const { events } = useEvents();
+  const now = new Date();
+  const current = (events ?? []).filter(
+    (event) => new Date(event.startsAt) <= now && now < new Date(event.endsAt),
+  );
+  const next = (events ?? []).find((event) => new Date(event.startsAt) > now);
+  const upcomingFavorites = (events ?? [])
+    .filter((event) => event.isFavorite && new Date(event.startsAt) > now)
+    .slice(0, 5); //Show at most 5
   const [status, setStatus] = useState<Status>("loading");
   const [attempt, setAttempt] = useState(0); // incremented by "Retry" to re-run the check
 
@@ -51,7 +61,32 @@ export default function HomeScreen() {
   return (
     <Screen>
       <Text style={styles.greeting}>{t.home.greeting(user?.firstName ?? "")}</Text>
-
+      <SectionTitle>{t.home.now}</SectionTitle>
+      {current.length > 0 ? (
+        current.map((event) => <EventRow key={event.id} event={event} />)
+      ) : (
+        <Text style={styles.muted}>{t.home.nothingNow}</Text>
+      )}
+      <SectionTitle>{t.home.favoritesNext}</SectionTitle>
+      {upcomingFavorites.length > 0 ? (
+        upcomingFavorites.map((event) => (
+          <View key={event.id} style={styles.dayAndEvent}>
+            <Text style={styles.muted}>{formatDayLong(t, dayKey(new Date(event.startsAt)))}</Text>
+            <EventRow event={event} />
+          </View>
+        ))
+      ) : (
+        <Text style={styles.muted}>{t.home.favoritesHint}</Text>
+      )}
+      <SectionTitle>{t.home.next}</SectionTitle>
+      {next ? (
+        <>
+          <Text style={styles.muted}>{formatDayLong(t, dayKey(new Date(next.startsAt)))}</Text>
+          <EventRow event={next} />
+        </>
+      ) : (
+        <Text style={styles.muted}>{t.home.nothingNext}</Text>
+      )}
       <SectionTitle>{t.home.apiStatus}</SectionTitle>
       <Card>
         <View style={styles.row}>
@@ -73,5 +108,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   status: { fontFamily: fonts.semiBold, color: colors.ink, flexShrink: 1 },
+  muted: { fontFamily: fonts.regular, color: colors.muted, fontSize: 13 },
+  dayAndEvent: { gap: 4, marginBottom: 8 },
   link: { fontFamily: fonts.bold, color: colors.navy, textDecorationLine: "underline", marginTop: 4 },
 });

@@ -92,6 +92,9 @@ export type Association = {
 export const createEvent = (event: EventInput) =>
   apiFetch<Event>("/events", { method: "POST", body: event });
 
+export const updateEvent = (eventId: number, event: EventInput) =>
+  apiFetch<Event>(`/events/${eventId}`, { method: "PUT", body: event });
+
 export const deleteEvent = (eventId: number) =>
   apiFetch<null>(`/events/${eventId}`, { method: "DELETE" });
 

@@ -120,6 +120,12 @@ export default function EventScreen() {
             {user?.role === "ORGANIZER" && (
         <View style={styles.organizerZone}>
           {deleteError !== null && <Text style={styles.error}>{deleteError}</Text>}
+          <Pressable
+            style={styles.editButton}
+            onPress={() => router.push({ pathname: "/organizer", params: { id: String(event.id) } })}
+          >
+            <Text style={styles.editButtonText}>{t.organizer.editEvent}</Text>
+          </Pressable>
           <Pressable style={styles.deleteButton} onPress={() => void removeEvent()}>
             <Text style={styles.deleteButtonText}>
               {confirming ? t.organizer.confirmDelete : t.organizer.deleteEvent}
@@ -191,4 +197,6 @@ const styles = StyleSheet.create({
   error: { fontFamily: fonts.semiBold, color: colors.danger, textAlign: "center" },
   deleteButton: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.sm, padding: 12 },
   deleteButtonText: { fontFamily: fonts.bold, color: colors.danger, textAlign: "center" },
+  editButton: { backgroundColor: colors.navy, borderRadius: radius.sm, padding: 12 },
+  editButtonText: { fontFamily: fonts.bold, color: "#fff", textAlign: "center" },
 });

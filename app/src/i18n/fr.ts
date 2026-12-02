@@ -110,6 +110,8 @@ export const fr = {
     shotgunUrlLabel: "Lien du shotgun (plateforme ViaRézo)",
     shotgunOpensLabel: "Ouverture du shotgun",
     invalidShotgunUrl: "Le lien du shotgun doit commencer par https://",
+    editEvent: "Modifier l'événement",
+    save: "Enregistrer",
     publishFailed: "L'envoi a échoué. Vérifie ta connexion et réessaie.",
     deleteEvent: "Supprimer l'événement",
     confirmDelete: "Confirmer la suppression",

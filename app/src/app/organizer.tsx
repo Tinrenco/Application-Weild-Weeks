@@ -6,11 +6,12 @@ import { colors, fonts, radius, spacing, eventTypeColors } from "@/theme";
 import { Card, Screen, SectionTitle } from "@/components/Screen";
 import { useT } from "@/i18n";
 import { Chip } from "@/components/Chip";
-import { createEvent, getAssociations, getPlaces, type Association, type EventType, type Place } from "@/api/endpoints";import { useEvents } from "@/events/EventsProvider";
-import { router } from "expo-router";
+import { createEvent, getAssociations, getPlaces, updateEvent, type Association, type EventInput, type EventType, type Place } from "@/api/endpoints";
+import { useEvents } from "@/events/EventsProvider";import { router, useLocalSearchParams } from "expo-router";
 import { TimePicker } from "@/components/TimePicker";
 import { Picker } from "@expo/ui/community/picker";
 import { dayKey } from "@/events/dates";
+import { replace } from "expo-router/build/global-state/router.js";
 
 const EVENT_TYPES = Object.keys(eventTypeColors) as EventType[];
 /** "2027-09-01" + "20:00" → a Date in the phone's time zone, or null if the text is not valid. */
@@ -20,23 +21,33 @@ function toDate(date: string, time: string): Date | null {
   const result = new Date(`${date}T${time}:00`);
   return Number.isNaN(result.getTime()) ? null : result;
 }
+function timeOf(isoDate: string): string {
+  const d = new Date(isoDate);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
 
 export default function OrganizerScreen() {
   const t = useT();
-  const [title, setTitle] = useState("");
-  const [type, setType] = useState<EventType>("PARTY");
-  const [date, setDate] = useState(dayKey(new Date()));
-  const [startTime, setStartTime] = useState("11:00");
-  const [endTime, setEndTime] = useState("13:00");
-  const [description, setDescription] = useState("");
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { events, reload } = useEvents();
+  const editing = id ? events?.find((e) => e.id === Number(id)) : undefined;
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [type, setType] = useState<EventType>(editing?.type ?? "PARTY");
+  const [date, setDate] = useState(dayKey(editing ? new Date(editing.startsAt) : new Date()));
+  const [startTime, setStartTime] = useState(editing ? timeOf(editing.startsAt) : "11:00");
+  const [endTime, setEndTime] = useState(editing ? timeOf(editing.endsAt) : "13:00");
+  const [description, setDescription] = useState(editing?.description ?? "");
   const [places, setPlaces] = useState<Place[]>([]);
-  const [placeId, setPlaceId] = useState("");
+  const [placeId, setPlaceId] = useState(editing?.place ? String(editing.place.id) : "");
   const [associations, setAssociations] = useState<Association[]>([]);
-  const [associationIds, setAssociationIds] = useState<number[]>([]);
-  const [hasShotgun, setHasShotgun] = useState(false);
-  const [shotgunUrl, setShotgunUrl] = useState("");
-  const [shotgunDate, setShotgunDate] = useState(dayKey(new Date()));
-  const [shotgunTime, setShotgunTime] = useState("12:00");
+  const [associationIds, setAssociationIds] = useState<number[]>(
+    editing?.associations.map((association) => association.id) ?? [],
+  );
+  const [hasShotgun, setHasShotgun] = useState(editing?.shotgun != null);
+  const [shotgunUrl, setShotgunUrl] = useState(editing?.shotgun?.url ?? "");
+  const opensAt = editing?.shotgun?.opensAt;
+  const [shotgunDate, setShotgunDate] = useState(dayKey(opensAt ? new Date(opensAt) : new Date()));
+  const [shotgunTime, setShotgunTime] = useState(opensAt ? timeOf(opensAt) : "12:00");
 
   useEffect(() => {
     getPlaces().then(setPlaces, () => setPlaces([]));
@@ -47,7 +58,6 @@ export default function OrganizerScreen() {
     setAssociationIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
   }
 
-  const { reload } = useEvents();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
@@ -81,7 +91,7 @@ export default function OrganizerScreen() {
     setSending(true);
     setError(null);
     try {
-      await createEvent({
+      const input: EventInput = {
         title,
         description,
         type,
@@ -91,8 +101,9 @@ export default function OrganizerScreen() {
         associationIds,
         shotgunUrl: hasShotgun ? shotgunUrl.trim() : null,
         shotgunOpensAt: shotgunOpensAt ? shotgunOpensAt.toISOString() : null,
-      });
-      await reload();
+      };
+      if (editing) await updateEvent(editing.id, input);
+      else await createEvent(input);
 
       if (router.canGoBack()) router.back();
       else router.replace("/profile");
@@ -105,7 +116,7 @@ export default function OrganizerScreen() {
 
   return (
     <Screen>
-      <SectionTitle>{t.organizer.newEvent}</SectionTitle>
+      <SectionTitle>{editing ? t.organizer.editEvent : t.organizer.newEvent}</SectionTitle>      
       <Card>
         <Text style={styles.label}>{t.organizer.titleLabel}</Text>
         <TextInput
@@ -211,7 +222,7 @@ export default function OrganizerScreen() {
           onPress={() => void publish()}
           disabled={sending}
         >
-          <Text style={styles.buttonText}>{t.organizer.publish}</Text>
+        <Text style={styles.buttonText}>{editing ? t.organizer.save : t.organizer.publish}</Text>
         </Pressable>
       </Card>
     </Screen>

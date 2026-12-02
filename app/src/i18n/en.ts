@@ -107,6 +107,8 @@ export const en: Translations = {
     shotgunUrlLabel: "Shotgun link (ViaRézo platform)",
     shotgunOpensLabel: "Shotgun opening",
     invalidShotgunUrl: "The shotgun link must start with https://",
+    editEvent: "Edit event",
+    save: "Save",
     publishFailed: "Sending failed. Check your connection and try again.",
     deleteEvent: "Delete event",
     confirmDelete: "Confirm deletion",

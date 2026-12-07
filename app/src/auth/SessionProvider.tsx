@@ -19,6 +19,8 @@ type SessionContextValue = {
   user: Profile | null;
   signIn: (session: Session) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Reloads my profile from the API, e.g. after an import changed my family. */
+  refreshUser: () => Promise<void>;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -45,6 +47,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await saveToken(TOKEN_KEY, token);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    setUser(await getMe());
+  }, []);
+
   // At startup: restore the stored session, if any.
   useEffect(() => {
     async function restore() {
@@ -63,8 +69,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [signOut]);
 
   const value = useMemo(
-    () => ({ isLoading, user, signIn, signOut }),
-    [isLoading, user, signIn, signOut],
+    () => ({ isLoading, user, signIn, signOut, refreshUser }),
+    [isLoading, user, signIn, signOut, refreshUser],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

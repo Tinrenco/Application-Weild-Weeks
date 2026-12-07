@@ -77,6 +77,28 @@ function RootNavigator() {
               headerShadowVisible: false,
             }}
           />
+          {/* Organizer space: one screen per kind of data (src/app/manage/). */}
+          {(
+            [
+              ["manage/places", t.manage.places],
+              ["manage/associations", t.manage.associations],
+              ["manage/families", t.manage.families],
+              ["manage/announcements", t.manage.announcements],
+            ] as const
+          ).map(([name, title]) => (
+            <Stack.Screen
+              key={name}
+              name={name}
+              options={{
+                headerShown: true,
+                title,
+                headerTintColor: colors.navy,
+                headerTitleStyle: { fontFamily: fonts.extraBold, color: colors.navy },
+                headerStyle: { backgroundColor: colors.background },
+                headerShadowVisible: false,
+              }}
+            />
+          ))}
         </Stack.Protected>
         <Stack.Protected guard={user === null}>
           <Stack.Screen name="login" />

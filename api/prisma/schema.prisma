@@ -51,11 +51,13 @@ enum PlaceType {
 
 // ---------- People ----------
 
-/// A student or organizer. Created/updated at each ViaRézo login.
+/// A student or organizer. Created/updated at each ViaRézo login, or created in
+/// advance by the families CSV import (then claimed at the first login, by email).
 model User {
   id           Int     @id @default(autoincrement())
   /// Login returned by ViaRézo OAuth. This is how we recognise someone across logins.
-  viarezoLogin String  @unique @map("viarezo_login")
+  /// Null for people imported from the families CSV who have not logged in yet.
+  viarezoLogin String? @unique @map("viarezo_login")
   firstName    String  @map("first_name")
   lastName     String  @map("last_name")
   email        String

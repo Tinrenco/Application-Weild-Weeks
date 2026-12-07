@@ -38,6 +38,9 @@ export type Profile = Awaited<ReturnType<typeof getProfile>>;
  * Creates the user at their first ViaRézo login, and refreshes their name, email and
  * promo at the next ones. Role and family are ours: ViaRézo never overwrites them.
  * Returns the user id.
+ *
+ * If the families CSV import already created this person (same email, no login yet),
+ * their first login takes over that row, so they keep their family.
  */
 export async function upsertViarezoUser(identity: ViarezoIdentity): Promise<number> {
   const data = {
@@ -46,11 +49,31 @@ export async function upsertViarezoUser(identity: ViarezoIdentity): Promise<numb
     email: identity.email,
     promo: identity.promo,
   };
-  const user = await prisma.user.upsert({
+
+  const known = await prisma.user.findUnique({
     where: { viarezoLogin: identity.login },
-    create: { viarezoLogin: identity.login, ...data },
-    update: data,
     select: { id: true },
   });
-  return user.id;
+  if (known) {
+    await prisma.user.update({ where: { id: known.id }, data });
+    return known.id;
+  }
+
+  const imported =
+    identity.email === ""
+      ? null
+      : await prisma.user.findFirst({
+          where: { viarezoLogin: null, email: { equals: identity.email, mode: "insensitive" } },
+          select: { id: true },
+        });
+  if (imported) {
+    await prisma.user.update({ where: { id: imported.id }, data: { viarezoLogin: identity.login, ...data } });
+    return imported.id;
+  }
+
+  const created = await prisma.user.create({
+    data: { viarezoLogin: identity.login, ...data },
+    select: { id: true },
+  });
+  return created.id;
 }

@@ -105,6 +105,80 @@ export const getPlaces = () => apiFetch<Place[]>("/places");
 
 export const getAssociations = () => apiFetch<Association[]>("/associations");
 
+// --- Organizer space: places, associations, announcements, families ---
+
+export type PlaceInput = Omit<Place, "id">;
+
+export const createPlace = (place: PlaceInput) =>
+  apiFetch<Place>("/places", { method: "POST", body: place });
+
+export const deletePlace = (placeId: number) =>
+  apiFetch<null>(`/places/${placeId}`, { method: "DELETE" });
+
+export type AssociationInput = {
+  name: string;
+  description: string;
+  instagramUrl: string | null;
+  websiteUrl: string | null;
+};
+
+export const createAssociation = (association: AssociationInput) =>
+  apiFetch<Association>("/associations", { method: "POST", body: association });
+
+export const deleteAssociation = (associationId: number) =>
+  apiFetch<null>(`/associations/${associationId}`, { method: "DELETE" });
+
+/** See api/src/routes/announcements.ts. */
+export type Announcement = {
+  id: number;
+  title: string;
+  content: string;
+  publishedAt: string;
+  author: { firstName: string; lastName: string } | null;
+};
+
+export const getAnnouncements = () => apiFetch<Announcement[]>("/announcements");
+
+export const createAnnouncement = (announcement: { title: string; content: string }) =>
+  apiFetch<Announcement>("/announcements", { method: "POST", body: announcement });
+
+export const deleteAnnouncement = (announcementId: number) =>
+  apiFetch<null>(`/announcements/${announcementId}`, { method: "DELETE" });
+
+/** A family as the organizer space shows it (see api/src/routes/families.ts). */
+export type FamilyOverview = {
+  id: number;
+  name: string;
+  members: (FamilyMember & { hasLoggedIn: boolean })[];
+};
+
+/** A problem in the families CSV (see CsvProblem in api/src/families.ts). */
+export type CsvProblem = {
+  line: number;
+  code:
+    | "empty_file"
+    | "missing_column"
+    | "missing_value"
+    | "invalid_email"
+    | "duplicate_email"
+    | "invalid_head_value"
+    | "two_heads";
+  detail?: string;
+};
+
+export type FamiliesImportSummary = {
+  families: number;
+  people: number;
+  created: number;
+  familiesWithoutHead: string[];
+};
+
+export const getFamilies = () => apiFetch<FamilyOverview[]>("/families");
+
+/** Replaces ALL the families with the content of the CSV file. */
+export const importFamilies = (csv: string) =>
+  apiFetch<FamiliesImportSummary>("/families/import", { method: "POST", body: { csv } });
+
 export const addFavorite = (eventId: number) =>
   apiFetch<null>(`/favorites/${eventId}`, { method: "PUT" });
 

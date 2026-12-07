@@ -43,9 +43,24 @@ export default function ProfileScreen() {
         )}
       </Card>
       {user.role === "ORGANIZER" && (
-        <Pressable style={styles.organizer} onPress={() => router.push("/organizer")}>
-          <Text style={styles.organizerText}>{t.organizer.title}</Text>
-        </Pressable>
+        <>
+          <SectionTitle>{t.manage.sectionTitle}</SectionTitle>
+          <Pressable style={styles.organizer} onPress={() => router.push("/organizer")}>
+            <Text style={styles.organizerText}>{t.organizer.newEvent}</Text>
+          </Pressable>
+          {(
+            [
+              ["/manage/announcements", t.manage.announcements],
+              ["/manage/places", t.manage.places],
+              ["/manage/associations", t.manage.associations],
+              ["/manage/families", t.manage.families],
+            ] as const
+          ).map(([href, label]) => (
+            <Pressable key={href} style={styles.manageLink} onPress={() => router.push(href)}>
+              <Text style={styles.manageLinkText}>{label}</Text>
+            </Pressable>
+          ))}
+        </>
       )}
       <Pressable style={styles.logout} onPress={signOut}>
         <Text style={styles.logoutText}>{t.profile.logout}</Text>
@@ -99,7 +114,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
   },
-  organizer: { marginTop: spacing.lg, backgroundColor: colors.navy, borderRadius: 12, padding: 12 },
+  organizer: { backgroundColor: colors.navy, borderRadius: 12, padding: 12 },
+  manageLink: {
+    borderWidth: 1,
+    borderColor: colors.navy,
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    padding: 12,
+  },
+  manageLinkText: { fontFamily: fonts.bold, color: colors.navy, textAlign: "center" },
   organizerText: { fontFamily: fonts.bold, color: "#fff", textAlign: "center" },
   logoutText: { fontFamily: fonts.bold, color: colors.navy, textAlign: "center" },
 });

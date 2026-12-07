@@ -95,6 +95,96 @@ export const fr = {
     emptyHint: "Touche l'étoile d'un événement dans le calendrier pour le retrouver ici.",
     openCalendar: "Ouvrir le calendrier",
   },
+  announcements: {
+    title: "Annonces",
+    by: (name: string) => `par ${name}`,
+    none: "Aucune annonce pour l'instant.",
+  },
+  manage: {
+    sectionTitle: "Espace organisateur",
+    places: "Lieux",
+    associations: "Associations",
+    families: "Familles",
+    announcements: "Annonces",
+    add: "Ajouter",
+    delete: "Supprimer",
+    confirmDelete: "Confirmer",
+    sendFailed: "L'envoi a échoué. Vérifie ta connexion et réessaie.",
+    deleteFailed: "La suppression a échoué. Réessaie.",
+    loadFailed: "Impossible de charger la liste.",
+    nameLabel: "Nom",
+    missingName: "Donne un nom.",
+    // Places
+    newPlace: "Ajouter un lieu",
+    placeNamePlaceholder: "Ex. : Bâtiment Eiffel",
+    placeTypeLabel: "Type de lieu",
+    placeTypes: {
+      SCHOOL: "École",
+      ASSOCIATION: "Assos",
+      SPORT: "Sport",
+      OUTDOOR: "Extérieur",
+      OTHER: "Autre",
+    },
+    coordinatesLabel: "Coordonnées GPS",
+    coordinatesHint:
+      "Dans Google Maps, fais un clic droit (ou un appui long) sur le lieu, puis touche les coordonnées pour les copier.",
+    invalidCoordinates: "Coordonnées invalides. Exemple : 48.7106, 2.1676",
+    placeExists: "Un lieu porte déjà ce nom.",
+    deletePlaceHint: "Les événements de ce lieu resteront, sans lieu.",
+    noPlaces: "Aucun lieu pour l'instant.",
+    // Associations
+    newAssociation: "Ajouter une association",
+    associationNamePlaceholder: "Ex. : Bureau des élèves",
+    descriptionLabel: "Présentation",
+    instagramLabel: "Lien Instagram (facultatif)",
+    websiteLabel: "Site web (facultatif)",
+    invalidLink: "Les liens doivent commencer par https://",
+    associationExists: "Une association porte déjà ce nom.",
+    deleteAssociationHint: "Ses événements resteront, sans cette association.",
+    noAssociations: "Aucune association pour l'instant.",
+    // Announcements
+    newAnnouncement: "Publier une annonce",
+    announcementTitlePlaceholder: "Ex. : Navette pour le WEI",
+    contentLabel: "Message",
+    missingAnnouncement: "Donne un titre et un message.",
+    publish: "Publier",
+    // Families
+    importTitle: "Importer les familles",
+    importHint:
+      "Le fichier CSV remplace TOUTES les familles : celles absentes du fichier sont supprimées. Une ligne par personne, avec ces colonnes :",
+    importExample:
+      "famille;prenom;nom;email;chef\nLes Pingouins;Alice;Martin;alice.martin@student-cs.fr;oui\nLes Pingouins;Bruno;Petit;bruno.petit@student-cs.fr;",
+    importEmailHint:
+      "« chef » : oui pour le chef de famille, vide sinon. L'email doit être celui du compte ViaRézo. Depuis Excel : Enregistrer sous → « CSV UTF-8 ».",
+    chooseFile: "Choisir le fichier CSV",
+    confirmImport: (fileName: string) => `Remplacer toutes les familles par ${fileName}`,
+    cancel: "Annuler",
+    importing: "Import en cours…",
+    readFailed: "Impossible de lire ce fichier.",
+    importFailed: "L'import a échoué. Vérifie ta connexion et réessaie.",
+    importErrors: "Rien n'a été modifié. Corrige ces lignes puis réimporte le fichier :",
+    importDone: (families: number, people: number) =>
+      `Import réussi : ${families} famille${families > 1 ? "s" : ""}, ${people} personne${people > 1 ? "s" : ""}.`,
+    importCreated: (n: number) =>
+      `${n} personne${n > 1 ? "s" : ""} ne s'${n > 1 ? "étaient" : "était"} jamais connectée${n > 1 ? "s" : ""} : elle${n > 1 ? "s" : ""} retrouvera${n > 1 ? "nt" : ""} sa famille à sa première connexion ViaRézo.`,
+    withoutHead: (names: string) => `Sans chef (personne ne verra le lien du shotgun) : ${names}.`,
+    csvProblem: (line: number, code: string, detail: string) => {
+      const messages: Record<string, string> = {
+        empty_file: "le fichier est vide",
+        missing_column: `colonne « ${detail} » absente de la première ligne`,
+        missing_value: `« ${detail} » est vide`,
+        invalid_email: `email invalide (${detail})`,
+        duplicate_email: `email en double (${detail})`,
+        invalid_head_value: `« chef » doit valoir oui ou rester vide (et non « ${detail} »)`,
+        two_heads: `deuxième chef pour la famille ${detail}`,
+      };
+      return `Ligne ${line} : ${messages[code] ?? code}`;
+    },
+    currentFamilies: "Familles actuelles",
+    noFamilies: "Aucune famille importée.",
+    membersCount: (n: number) => `${n} membre${n > 1 ? "s" : ""}`,
+    notLoggedIn: "pas encore connecté·e",
+  },
   association: {
     title: "Association",
     instagram: "Instagram",

@@ -12,6 +12,8 @@ import { meRouter } from "./routes/me.js";
 import { viarezoAuthRouter } from "./routes/viarezo-auth.js";
 import { placesRouter } from "./routes/places.js";
 import { associationsRouter } from "./routes/associations.js";
+import { announcementsRouter } from "./routes/announcements.js";
+import { familiesRouter } from "./routes/families.js";
 
 export function createApp() {
   const app = express();
@@ -19,7 +21,8 @@ export function createApp() {
   // The API authenticates with a bearer token (not cookies), so allowing any
   // origin is safe and lets the Expo web preview call it during development.
   app.use(cors());
-  app.use(express.json());
+  // 1 MB instead of the default 100 kB: the families CSV is sent as JSON text.
+  app.use(express.json({ limit: "1mb" }));
 
   app.use("/api/health", healthRouter);
   app.use("/api/me", meRouter);
@@ -27,6 +30,8 @@ export function createApp() {
   app.use("/api/favorites", favoritesRouter);
   app.use("/api/places", placesRouter);
   app.use("/api/associations", associationsRouter);
+  app.use("/api/announcements", announcementsRouter);
+  app.use("/api/families", familiesRouter);
   app.use("/api/auth/viarezo", viarezoAuthRouter);
   if (config.DEV_LOGIN_ENABLED) {
     app.use("/api/auth", devAuthRouter);

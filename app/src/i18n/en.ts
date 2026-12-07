@@ -92,6 +92,12 @@ export const en: Translations = {
     emptyHint: "Tap the star of an event in the calendar to find it here.",
     openCalendar: "Open the calendar",
   },
+    association: {
+    title: "Association",
+    instagram: "Instagram",
+    website: "Website",
+    notFound: "This association does not exist.",
+  },
   organizer: {
     title: "Organizer Space",
     newEvent: "Add an event",

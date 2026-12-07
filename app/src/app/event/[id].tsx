@@ -20,6 +20,7 @@ import { useT } from "@/i18n";
 import { colors, fonts, radius, spacing } from "@/theme";
 import { deleteEvent } from "@/api/endpoints";
 import { useSession } from "@/auth/SessionProvider";
+import { Chip } from "@/components/Chip";
 
 export default function EventScreen() {
   const t = useT();
@@ -90,7 +91,20 @@ export default function EventScreen() {
       {event.description !== "" && (
         <Text style={styles.description}>{event.description}</Text>
       )}
-
+            {event.associations.length > 0 && (
+        <View style={styles.associations}>
+          {event.associations.map((association) => (
+            <Chip
+              key={association.id}
+              label={association.name}
+              selected={false}
+              onPress={() =>
+                router.push({ pathname: "/association/[id]", params: { id: String(association.id) } })
+              }
+            />
+          ))}
+        </View>
+      )}
       {shotgun && (
         <Card>
           {shotgun.opensAt && shotgunNotOpenYet && (
@@ -199,4 +213,5 @@ const styles = StyleSheet.create({
   deleteButtonText: { fontFamily: fonts.bold, color: colors.danger, textAlign: "center" },
   editButton: { backgroundColor: colors.navy, borderRadius: radius.sm, padding: 12 },
   editButtonText: { fontFamily: fonts.bold, color: "#fff", textAlign: "center" },
+  associations: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginVertical: spacing.sm },
 });

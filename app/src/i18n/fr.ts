@@ -95,6 +95,12 @@ export const fr = {
     emptyHint: "Touche l'étoile d'un événement dans le calendrier pour le retrouver ici.",
     openCalendar: "Ouvrir le calendrier",
   },
+  association: {
+    title: "Association",
+    instagram: "Instagram",
+    website: "Site web",
+    notFound: "Cette association n'existe pas.",
+  },
   organizer: {
     title: "Espace Organisateur",
     newEvent: "Ajouter un évènement",

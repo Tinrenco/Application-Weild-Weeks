@@ -53,6 +53,17 @@ function RootNavigator() {
               headerShadowVisible: false,
             }}
           />
+          <Stack.Screen
+            name="association/[id]"
+            options={{
+              headerShown: true,
+              title: t.association.title,
+              headerTintColor: colors.navy,
+              headerTitleStyle: { fontFamily: fonts.extraBold, color: colors.navy },
+              headerStyle: { backgroundColor: colors.background },
+              headerShadowVisible: false,
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={user?.role === "ORGANIZER"}>
           <Stack.Screen

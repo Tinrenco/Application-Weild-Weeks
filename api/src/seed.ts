@@ -32,11 +32,48 @@ const PLACES: { name: string; type: PlaceType; latitude: number; longitude: numb
 ];
 
 const ASSOCIATIONS = [
-  { name: "Bureau des élèves", slug: "bde" },
-  { name: "Bureau des sports", slug: "bds" },
-  { name: "Association WEI", slug: "wei" },
-  { name: "Ecoclub", slug: "ecoclub" },
-  { name: "LinkCS", slug: "linkcs" },
+  {
+    name: "BdE",
+    slug: "bde",
+    description: "Le BDE font pas grand chose",
+    instagramUrl: "https://www.instagram.com/bdecentralesupelec/",
+    websiteUrl: "https://bde-cs.fr",
+  },
+  {
+    name: "BdS",
+    slug: "bds",
+    description: "Les sportifs du campus",
+    instagramUrl: "https://www.instagram.com/bds_centralesupelec/",
+    websiteUrl: "https://bds-cs.fr",
+  },
+  {
+    name: "WEI",
+    slug: "wei",
+    description: "Les gens trop stylés qui intègrent bien",
+    instagramUrl: "https://www.instagram.com/weicentralesupelec/",
+    websiteUrl: "https://wei-cs.fr",
+  },
+  {
+    name: "AdR",
+    slug: "adr",
+    description: "AAAAAAAAAAAAAAAAAAAAAAA",
+    instagramUrl: "https://www.instagram.com/adr.cs/",
+    websiteUrl: "https://adr.cs-campus.fr",
+  },
+  {
+    name: "EcoClub",
+    slug: "ecoclub",
+    description: "Recyclage",
+    instagramUrl: null,
+    websiteUrl: null,
+  },
+  {
+    name: "LinkCS",
+    slug: "linkcs",
+    description: "Un peu comme FaceBook",
+    instagramUrl: null,
+    websiteUrl: "https://linkcs.fr",
+  },
 ];
 
 const EVENTS: {

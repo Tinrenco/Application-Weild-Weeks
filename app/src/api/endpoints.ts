@@ -87,6 +87,9 @@ export type Association = {
   name: string;
   slug: string;
   logoUrl: string | null;
+  description: string;
+  instagramUrl: string | null;
+  websiteUrl: string | null;
 };
 
 export const createEvent = (event: EventInput) =>

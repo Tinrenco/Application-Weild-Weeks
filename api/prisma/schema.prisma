@@ -136,6 +136,12 @@ model Association {
   /// Logo served by our own server (e.g. /api/static/logos/bde.png).
   logoUrl String? @map("logo_url")
 
+  /// Short presentation shown on the association page.
+  description  String  @default("")
+  /// Full links, e.g. "https://www.instagram.com/...". Null when the association has none.
+  instagramUrl String? @map("instagram_url")
+  websiteUrl   String? @map("website_url")
+
   events EventAssociation[]
 
   @@map("associations")

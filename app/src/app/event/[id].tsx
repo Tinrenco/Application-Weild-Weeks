@@ -1,7 +1,7 @@
 // Event detail page, opened from the Calendar or Favourites.
 // The shotgun button is only shown to family heads (and organizers): the API sends
 // the shotgun link to them only. Other users just see that a shotgun exists.
-// "See on the map" comes with the Map tab (weeks S9-S10).
+// "See on the map" opens the Map tab centred on the place (src/app/(tabs)/map.tsx).
 import { Ionicons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
@@ -17,7 +17,8 @@ import {
 } from "@/events/dates";
 import { useEvents } from "@/events/EventsProvider";
 import { useT } from "@/i18n";
-import { colors, fonts, radius, spacing } from "@/theme";
+import { colors, eventTypeColors, fonts, radius, spacing } from "@/theme";
+import { CampusMap } from "@/map/CampusMap";
 import { deleteEvent } from "@/api/endpoints";
 import { useSession } from "@/auth/SessionProvider";
 import { Chip } from "@/components/Chip";
@@ -87,6 +88,40 @@ export default function EventScreen() {
         text={`${formatTime(t, event.startsAt)} - ${formatTime(t, event.endsAt)}`}
       />
       {event.place && <Info icon="location-outline" text={event.place.name} />}
+
+      {event.place && (
+        <>
+          {/* Small map that only shows where it is; the button opens the Map tab on this place. */}
+          <View style={styles.miniMap} pointerEvents="none">
+            <CampusMap
+              interactive={false}
+              markers={[
+                {
+                  id: event.place.id,
+                  latitude: event.place.latitude,
+                  longitude: event.place.longitude,
+                  label: event.place.name,
+                  color: eventTypeColors[event.type],
+                  highlighted: true,
+                  selected: true,
+                },
+              ]}
+              focusId={event.place.id}
+            />
+          </View>
+          <Pressable
+            style={styles.mapButton}
+            onPress={() =>
+              router.push({
+                pathname: "/map",
+                params: { placeId: String(event.place!.id), day: dayKey(new Date(event.startsAt)) },
+              })
+            }
+          >
+            <Text style={styles.mapButtonText}>{t.map.seeOnMap}</Text>
+          </Pressable>
+        </>
+      )}
 
       {event.description !== "" && (
         <Text style={styles.description}>{event.description}</Text>
@@ -208,6 +243,21 @@ const styles = StyleSheet.create({
     color: colors.orangeDark,
   },
   organizerZone: { marginTop: spacing.lg, gap: spacing.sm },
+  miniMap: {
+    height: 150,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    overflow: "hidden",
+    marginTop: spacing.sm,
+  },
+  mapButton: {
+    borderWidth: 1,
+    borderColor: colors.navy,
+    borderRadius: radius.sm,
+    padding: 10,
+  },
+  mapButtonText: { fontFamily: fonts.bold, color: colors.navy, textAlign: "center" },
   error: { fontFamily: fonts.semiBold, color: colors.danger, textAlign: "center" },
   deleteButton: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.sm, padding: 12 },
   deleteButtonText: { fontFamily: fonts.bold, color: colors.danger, textAlign: "center" },

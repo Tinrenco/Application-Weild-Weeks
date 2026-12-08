@@ -30,10 +30,6 @@ export const en: Translations = {
   },
   home: {
     greeting: (firstName: string) => `Hi ${firstName}!`,
-    apiStatus: "API status",
-    apiOk: "API and database reachable",
-    apiDbDown: "API reachable, database unreachable",
-    apiDown: "API unreachable",
     now: "Happening now",
     next: "Up next",
     nothingNow: "Nothing right now.",
@@ -91,6 +87,14 @@ export const en: Translations = {
     emptyTitle: "No favourites yet",
     emptyHint: "Tap the star of an event in the calendar to find it here.",
     openCalendar: "Open the calendar",
+  },
+  map: {
+    loadFailed: "Could not show the map. Check your Internet connection.",
+    noPlaces: "No places yet.",
+    nothingHere: (day: string) => `Nothing planned here on ${day}.`,
+    noEvents: "No events in the programme.",
+    close: "Close",
+    seeOnMap: "See on the map",
   },
   announcements: {
     title: "Announcements",

@@ -30,10 +30,6 @@ export const fr = {
   },
   home: {
     greeting: (firstName: string) => `Salut ${firstName} !`,
-    apiStatus: "État de l'API",
-    apiOk: "API et base de données joignables",
-    apiDbDown: "API joignable, base de données injoignable",
-    apiDown: "API injoignable",
     now: "En ce moment",
     next: "À suivre",
     nothingNow: "Rien en ce moment.",
@@ -94,6 +90,14 @@ export const fr = {
     emptyTitle: "Aucun favori pour l'instant",
     emptyHint: "Touche l'étoile d'un événement dans le calendrier pour le retrouver ici.",
     openCalendar: "Ouvrir le calendrier",
+  },
+  map: {
+    loadFailed: "Impossible d'afficher la carte. Vérifie ta connexion Internet.",
+    noPlaces: "Aucun lieu enregistré pour l'instant.",
+    nothingHere: (day: string) => `Rien de prévu ici le ${day}.`,
+    noEvents: "Aucun événement au programme.",
+    close: "Fermer",
+    seeOnMap: "Voir sur la carte",
   },
   announcements: {
     title: "Annonces",

@@ -26,8 +26,6 @@ export type Profile = {
 /** What every login method returns (dev login now, ViaRézo later). */
 export type Session = { token: string; user: Profile };
 
-export type Health = { status: "ok" | "error"; database: "ok" | "unreachable" };
-
 export type DevUser = {
   id: number;
   firstName: string;
@@ -54,7 +52,6 @@ export type Event = {
   shotgun: { opensAt: string | null; url: string | null } | null;
 };
 
-export const getHealth = () => apiFetch<Health>("/health");
 
 export const getMe = () => apiFetch<Profile>("/me");
 

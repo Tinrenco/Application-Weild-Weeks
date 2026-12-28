@@ -9,7 +9,7 @@ import {
 } from "@expo-google-fonts/montserrat";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SessionProvider, useSession } from "@/auth/SessionProvider";
 import { EventsProvider } from "@/events/EventsProvider";
 import { useT } from "@/i18n";
@@ -22,9 +22,13 @@ export default function RootLayout() {
     Montserrat_700Bold,
     Montserrat_800ExtraBold,
   });
-  // Wait for the fonts, but never forever: if they fail to load (slow network, browser
-  // quirk), show the app with the system font rather than an empty screen.
-  if (!fontsLoaded && !fontError) return null;
+  // On phones (native app), wait for the fonts, but never forever: if they fail to load,
+  // show the app with the system font rather than an empty screen.
+  // On the website, don't wait at all: the browser swaps the font in by itself once it
+  // has downloaded, and iPhone browsers never report the font as ready, which made
+  // expo-font wait for its full 12-second timeout before showing anything.
+  const waitForFonts = Platform.OS !== "web";
+  if (waitForFonts && !fontsLoaded && !fontError) return null;
 
   return (
     <SessionProvider>

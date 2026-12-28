@@ -1,0 +1,67 @@
+# Production stack on the ViaRézo VM (weildweeks.cs-campus.fr): PostgreSQL + API.
+# nginx runs on the VM itself (not in Docker): it serves the website from
+# /var/www/weildweeks and forwards /api to the API. See deploy/nginx-weildweeks.conf.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build    start / update
+#   docker compose -f docker-compose.prod.yml logs -f api      see the API logs
+#   docker compose -f docker-compose.prod.yml down             stop (data is kept)
+#
+# Differences with docker-compose.yml (dev):
+# - no default values: every secret MUST be in ./.env on the VM (never in Git),
+#   compose refuses to start if one is missing;
+# - the database is not reachable from outside the containers;
+# - the API only listens on 127.0.0.1: the outside world goes through nginx (HTTPS);
+# - the fake "dev login" is forced off.
+#
+# ./.env on the VM:
+#   POSTGRES_USER=wei
+#   POSTGRES_PASSWORD=<openssl rand -hex 24>
+#   POSTGRES_DB=wei
+#   JWT_SECRET=<openssl rand -hex 32>
+#   VIAREZO_CLIENT_ID=<production client, moncompte.viarezo.fr/developer>
+#   VIAREZO_CLIENT_SECRET=<its secret>
+#   PUBLIC_API_URL=https://weildweeks.cs-campus.fr/api
+#   APP_RETURN_URLS=weildweeks://,https://weildweeks.cs-campus.fr/
+
+# Own project name, so the data volume is separate from a dev stack started on the same machine.
+name: weildweeks-prod
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+    # No "ports": only the api container can reach the database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      DEV_LOGIN_ENABLED: "false"
+      VIAREZO_CLIENT_ID: ${VIAREZO_CLIENT_ID:-}
+      VIAREZO_CLIENT_SECRET: ${VIAREZO_CLIENT_SECRET:-}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:?set PUBLIC_API_URL in .env}
+      APP_RETURN_URLS: ${APP_RETURN_URLS:?set APP_RETURN_URLS in .env}
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    # Only reachable from the VM itself (nginx), not from the network.
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  db-data:

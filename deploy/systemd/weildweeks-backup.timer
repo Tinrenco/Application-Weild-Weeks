@@ -1,0 +1,12 @@
+# Runs weildweeks-backup.service every night at 3:30 (see the .service file to install).
+[Unit]
+Description=Nightly Weild Weeks database backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+# If the VM was off at 3:30, run the backup as soon as it starts again.
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,14 @@
+# Nightly database backup (started by weildweeks-backup.timer). Install, on the VM:
+#   sudo cp deploy/systemd/weildweeks-backup.* /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now weildweeks-backup.timer
+# Check:  systemctl list-timers weildweeks-backup.timer
+# Logs:   journalctl -u weildweeks-backup.service
+[Unit]
+Description=Weild Weeks database backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=debian
+ExecStart=/bin/bash /home/debian/Application-Weild-Weeks/deploy/backup-db.sh

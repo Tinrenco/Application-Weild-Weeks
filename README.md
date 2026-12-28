@@ -98,6 +98,26 @@ Le schéma est dans [api/prisma/schema.prisma](api/prisma/schema.prisma). Les no
 
 Pour modifier le schéma : édite `schema.prisma`, lance `npm run db:migrate -- --name ce_qui_change`, puis commite le schéma **et** le dossier de migration créé.
 
+### Sauvegardes (production)
+
+Sur la VM, la base est sauvegardée **chaque nuit vers 3 h 30 (UTC)** dans `~/backups/` ; les 14 derniers jours sont gardés.
+
+```sh
+bash deploy/backup-db.sh                          # sauvegarde immédiate (ex. avant une grosse manip)
+bash deploy/restore-db.sh                         # liste les sauvegardes
+bash deploy/restore-db.sh ~/backups/wei-....dump  # REMPLACE toute la base (demande confirmation)
+systemctl list-timers weildweeks-backup.timer     # prochaine sauvegarde automatique
+journalctl -u weildweeks-backup.service           # historique des sauvegardes
+```
+
+Les sauvegardes sont **sur la VM** : si elle est détruite, elles disparaissent avec. Rapatrie-en une de temps en temps sur ton ordi (elles contiennent des données personnelles : garde-les pour toi, jamais dans Git) :
+
+```sh
+scp "debian@weildweeks.cs-campus.fr:backups/wei-*.dump" .
+```
+
+Installation (une fois) : voir l'en-tête de [deploy/systemd/weildweeks-backup.service](deploy/systemd/weildweeks-backup.service).
+
 ## Règles du projet
 
 - **Transmission avant tout** : du code simple et commenté, pour que la promo suivante puisse le reprendre.

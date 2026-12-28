@@ -12,3 +12,6 @@ api/src/generated/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Load test reports (loadtest/run.mjs)
+loadtest/results/

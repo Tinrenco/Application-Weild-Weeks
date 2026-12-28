@@ -11,6 +11,7 @@ export const en: Translations = {
     profile: "Profile",
   },
   common: {
+    crashTitle: "Oops, the app crashed",
     comingSoon: "Coming soon",
     retry: "Retry",
     loading: "Loading…",

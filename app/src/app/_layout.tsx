@@ -7,21 +7,24 @@ import {
   Montserrat_800ExtraBold,
   useFonts,
 } from "@expo-google-fonts/montserrat";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SessionProvider, useSession } from "@/auth/SessionProvider";
 import { EventsProvider } from "@/events/EventsProvider";
 import { useT } from "@/i18n";
 import { colors, fonts } from "@/theme";
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Montserrat_400Regular,
     Montserrat_600SemiBold,
     Montserrat_700Bold,
     Montserrat_800ExtraBold,
   });
-  if (!fontsLoaded) return null;
+  // Wait for the fonts, but never forever: if they fail to load (slow network, browser
+  // quirk), show the app with the system font rather than an empty screen.
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <SessionProvider>
@@ -107,3 +110,29 @@ function RootNavigator() {
     </EventsProvider>
   );
 }
+
+/**
+ * Shown by Expo Router instead of a blank screen when a screen crashes. Displays the
+ * error message so a tester can report it. Uses the system font on purpose: the
+ * crash may come from the custom fonts.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const t = useT();
+  return (
+    <View style={errorStyles.page}>
+      <Text style={errorStyles.title}>{t.common.crashTitle}</Text>
+      <Text style={errorStyles.message}>{error.message}</Text>
+      <Pressable style={errorStyles.button} onPress={() => void retry()}>
+        <Text style={errorStyles.buttonText}>{t.common.retry}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const errorStyles = StyleSheet.create({
+  page: { flex: 1, justifyContent: "center", padding: 24, gap: 16, backgroundColor: colors.background },
+  title: { fontSize: 20, fontWeight: "800", color: colors.navy },
+  message: { fontSize: 13, color: colors.ink },
+  button: { alignSelf: "flex-start", backgroundColor: colors.orange, borderRadius: 12, padding: 12 },
+  buttonText: { color: "#fff", fontWeight: "700" },
+});

@@ -11,6 +11,7 @@ export const fr = {
     profile: "Profil",
   },
   common: {
+    crashTitle: "Oups, l'appli a planté",
     comingSoon: "Bientôt ici",
     retry: "Réessayer",
     loading: "Chargement…",
